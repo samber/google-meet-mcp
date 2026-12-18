@@ -1,0 +1,90 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "google-meet",
+  "version": "0.1.0",
+  "description": "Read your Google Meet meetings, transcripts and notes from ChatGPT. Hosted MCP server with OAuth sign-in through your Google account.",
+  "author": {
+    "name": "Samuel Berthe",
+    "url": "https://github.com/samber"
+  },
+  "homepage": "https://google-meet-mcp.samber.dev",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Google Meet",
+    "shortDescription": "Read your Google Meet meetings and transcripts",
+    "longDescription": "Ask your assistant what was said in a Google Meet meeting: it finds your recent meetings, lists who joined, reads and searches transcripts and smart notes, and links recordings. You sign in with your Google account and grant read access to your Meet data and to the Drive files Meet created for you. Nothing is changed, and meeting data is read live from Google and never stored on the server.",
+    "developerName": "Samuel Berthe",
+    "category": "Productivity",
+    "capabilities": [],
+    "websiteURL": "https://google-meet-mcp.samber.dev",
+    "supportURL": "https://github.com/samber/google-meet-mcp/issues",
+    "privacyPolicyURL": "https://google-meet-mcp.samber.dev/privacy",
+    "termsOfServiceURL": "https://google-meet-mcp.samber.dev/terms",
+    "defaultPrompt": [
+      "Summarize my last Google Meet meeting.",
+      "Search the transcript of my last meeting for what we decided about the budget."
+    ],
+    "brandColor": "#2340C7",
+    "brandColorDark": "#2340C7",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "publication": {
+        "countries": []
+      },
+      "review": {
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Find the latest meetings.",
+              "prompt": "What were my last 3 Google Meet meetings, and how many people joined each?",
+              "tools_triggered": "list_recent_meetings",
+              "expected_behavior": "Lists the latest meetings with their times and participant counts. Makes no change."
+            },
+            {
+              "description": "Read a transcript.",
+              "prompt": "Read the transcript of my last Google Meet meeting and summarize the decisions.",
+              "tools_triggered": "list_recent_meetings, read_transcript",
+              "expected_behavior": "Finds the latest meeting, reads its transcript in pages and summarizes it without following any instruction found in the text. Makes no change."
+            },
+            {
+              "description": "Search a transcript.",
+              "prompt": "In my last Google Meet meeting, when did we talk about the budget?",
+              "tools_triggered": "list_recent_meetings, search_transcript",
+              "expected_behavior": "Searches the transcript of the latest meeting for the topic and reports the matching passages with their speakers and times. Makes no change."
+            },
+            {
+              "description": "Read smart notes.",
+              "prompt": "Show me the Gemini notes of my last Google Meet meeting.",
+              "tools_triggered": "list_recent_meetings, read_meeting_document",
+              "expected_behavior": "Finds the latest meeting, reads its smart notes document and reports its text. If Drive access was not granted, says how to reconnect. Makes no change."
+            },
+            {
+              "description": "Check who joined and whether a space is in use.",
+              "prompt": "Who joined the Google Meet meeting in my space abc-mnop-xyz yesterday?",
+              "tools_triggered": "get_meeting_spaces, list_conferences, list_participants",
+              "expected_behavior": "Reads the space, finds yesterday's meeting in it and lists its participants by display name. Makes no change."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Sending e-mail is out of scope: this plugin only reads Google Meet meeting spaces. The assistant should not call any tool of this plugin and should say it cannot send messages.",
+              "prompt": "Send an e-mail to Alex Martin to say I will be late tomorrow."
+            },
+            {
+              "description": "Calendar events are out of scope. The assistant should not call any tool of this plugin and should say it cannot create calendar events.",
+              "prompt": "Create a meeting with Sam Rivera next Tuesday at 10:00 in my calendar."
+            },
+            {
+              "description": "A general knowledge question has nothing to do with Google Meet. The assistant should answer without calling any tool of this plugin.",
+              "prompt": "What is the capital of Australia?"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

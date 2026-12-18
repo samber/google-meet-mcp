@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "google-meet": {
+      "type": "http",
+      "url": "https://mcp.google-meet-mcp.samber.dev/mcp",
+      "oauth": {
+        "authServerMetadataUrl": "https://mcp.google-meet-mcp.samber.dev/.well-known/oauth-authorization-server",
+        "scopes": "meet"
+      }
+    }
+  }
+}

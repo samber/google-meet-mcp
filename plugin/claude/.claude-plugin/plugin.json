@@ -1,0 +1,18 @@
+{
+  "name": "google-meet",
+  "displayName": "Google Meet",
+  "version": "0.1.0",
+  "description": "Read your Google Meet meetings, transcripts and notes from Claude.",
+  "author": {
+    "name": "Samuel Berthe",
+    "url": "https://github.com/samber"
+  },
+  "homepage": "https://google-meet-mcp.samber.dev",
+  "repository": "https://github.com/samber/google-meet-mcp",
+  "icon": "https://google-meet-mcp.samber.dev/web-app-manifest-512x512.png",
+  "privacyPolicyUrl": "https://google-meet-mcp.samber.dev/privacy",
+  "documentationUrl": "https://google-meet-mcp.samber.dev",
+  "termsOfServiceUrl": "https://google-meet-mcp.samber.dev/terms",
+  "license": "MIT",
+  "keywords": ["google-meet", "meet", "meetings", "transcripts", "mcp"]
+}
