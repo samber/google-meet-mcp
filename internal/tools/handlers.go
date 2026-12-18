@@ -90,7 +90,9 @@ func registerTools(srv *mcp.Server, deps Deps) {
 	}, handle(deps, false, t.getSpaces))
 
 	t.registerConferenceTools(srv)
+	t.registerRecapTool(srv)
 	t.registerTranscriptTools(srv)
+	t.registerSearchMeetingsTool(srv)
 	t.registerDocumentTools(srv)
 }
 

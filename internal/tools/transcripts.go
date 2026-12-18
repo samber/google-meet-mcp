@@ -253,6 +253,22 @@ type searchRequest struct {
 	cursor     pageCursor
 }
 
+// normalizeQuery validates a search text and lowercases it for entryMatches.
+func normalizeQuery(q string) (string, error) {
+	query := strings.ToLower(strings.TrimSpace(clean(q)))
+	if query == "" || len([]rune(query)) > maxQueryRunes {
+		return "", newToolError(fmt.Sprintf("query must hold 1 to %d characters", maxQueryRunes))
+	}
+
+	return query, nil
+}
+
+// entryMatches reports whether the text of e contains query, a text that
+// normalizeQuery returned.
+func entryMatches(e meet.TranscriptEntry, query string) bool {
+	return strings.Contains(strings.ToLower(clean(e.Text)), query)
+}
+
 // parseSearch validates the arguments of search_transcript.
 func parseSearch(in SearchTranscriptInput) (searchRequest, error) {
 	name, conference, err := transcriptConference(in.Transcript)
@@ -260,9 +276,9 @@ func parseSearch(in SearchTranscriptInput) (searchRequest, error) {
 		return searchRequest{}, err
 	}
 
-	query := strings.ToLower(strings.TrimSpace(clean(in.Query)))
-	if query == "" || len([]rune(query)) > maxQueryRunes {
-		return searchRequest{}, newToolError(fmt.Sprintf("query must hold 1 to %d characters", maxQueryRunes))
+	query, err := normalizeQuery(in.Query)
+	if err != nil {
+		return searchRequest{}, err
 	}
 
 	limit, err := clampLimit(in.Limit, defaultMatchLimit, maxMatchLimit)
@@ -295,7 +311,7 @@ func (sc *searchScan) scanPage(token string, skip int, page meet.Page[meet.Trans
 	for i := skip; i < len(page.Items); i++ {
 		sc.scanned++
 
-		if !strings.Contains(strings.ToLower(clean(page.Items[i].Text)), sc.query) {
+		if !entryMatches(page.Items[i], sc.query) {
 			continue
 		}
 

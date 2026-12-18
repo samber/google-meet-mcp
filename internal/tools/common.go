@@ -198,6 +198,8 @@ const (
 	toolGetMeetingSpaces   = "get_meeting_spaces"
 	toolGetConferences     = "get_conferences"
 	toolListRecentMeetings = "list_recent_meetings"
+	toolGetMeetingRecap    = "get_meeting_recap"
+	toolSearchMeetings     = "search_meetings"
 )
 
 // itemLog is the logger of tool's failed items.
