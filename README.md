@@ -1,6 +1,6 @@
 # Google Meet MCP
 
-> Connect Claude or ChatGPT to your Google Meet account. Early skeleton: one read tool today, more to come.
+> Ask Claude or ChatGPT about your Google Meet meetings: transcript summaries, decisions, next steps.
 
 [![tag](https://img.shields.io/github/tag/samber/google-meet-mcp.svg)](https://github.com/samber/google-meet-mcp/releases)
 ![Go Version](https://img.shields.io/badge/Go-%3E%3D%201.26-%23007d9c)
