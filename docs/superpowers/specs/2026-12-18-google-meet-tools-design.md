@@ -64,3 +64,10 @@ Not in v1: creating, changing or ending spaces, members, downloading recordings,
 4. Update plugin manifests (version bump, test cases), site tool list, privacy text, README, CLAUDE.md.
 5. Google Cloud: enable the Drive API, declare both sensitive and restricted scopes on the consent screen, plan the security assessment.
 6. Metrics: per-operation Meet call counters already exist; add `transcript_entries_total{result}`, `transcript_truncated_total` and `document_reads_total{kind,result}`. Document them in `docs/self-hosting.md`.
+
+## 7. Added after v1: `get_meeting_recap` and `search_meetings`
+
+Both carry `has_transcript` (always in the JSON, true or false) and `transcript_id` (the first transcript, present only when `has_transcript` is true), so the assistant can tell a meeting that could not be searched from one with no match, and can pass the id to `read_transcript` or `search_transcript`.
+
+- `get_meeting_recap`: one meeting per call (not a batch: the answer holds content). Reads the record, participant count, recordings, transcripts and smart notes, then exports the first generated smart note (cut to 12,000 runes, `notes_truncated`). A failed part, a missing Drive grant or a note not generated yet is a warning; a revoked grant, a rate limit or an unreachable Google fails the call. Charged 6 Google requests.
+- `search_meetings`: Google has no search over transcripts, so the server reads them. Inputs `query`, `days` (default 30, max 90), `space`, `cursor`. It lists the whole window (at most 5 pages of 100 meetings: Google documents no order, so the window is sorted here), then searches 10 meetings per call, newest first then by name, 3 at a time within the 40 s budget. Per meeting: at most 10 transcript pages (about 1,000 passages) and 3 passages of 300 characters. `matches_capped` is raised only when a fourth match exists; `incomplete` when the page bound or the time budget stopped the read. The cursor `{from, start, name}` pins the window and names an exact place in the search order. Charged for the worst case before the first request (5 window pages plus 10 meetings of up to 14 requests).

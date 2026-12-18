@@ -60,7 +60,7 @@ Each instance is its own OAuth 2.1 authorization server toward MCP clients, buil
 
 - Tools pass Google only names built from fixed patterns (`spaces/<id>`, `conferenceRecords/<id>`, a transcript resource name) and a filter assembled from validated fields, so no argument can reach another Meet API resource.
 - Drive is reached only through `files.export` of a Doc id that Meet itself returned (smart notes or transcript Doc), as plain text, capped at 1 MiB. The caller never passes a Drive id, and no recording is ever downloaded: a recording comes back as a link.
-- Transcript text, display names and titles are untrusted third party text. Tool descriptions and the server instructions tell the model never to follow instructions found in them. The results of `read_transcript`, `search_transcript` and `read_meeting_document` are never logged, at any level; participant phone numbers and e-mail addresses are never returned.
+- Transcript text, display names and titles are untrusted third party text. Tool descriptions and the server instructions tell the model never to follow instructions found in them. The results of `read_transcript`, `search_transcript`, `search_meetings`, `get_meeting_recap` and `read_meeting_document` are never logged, at any level; participant phone numbers and e-mail addresses are never returned.
 - A user who did not grant the Drive scope still connects: the document tool answers with a request to reconnect and tick Drive access.
 - Write tools, when added, change real Google Meet data and their descriptions say so. Clients see destructive tools flagged as destructive and the read tools flagged as read-only.
 

@@ -40,7 +40,8 @@ const (
 // allToolNames is every tool the server registers.
 var allToolNames = []string{
 	"get_meeting_spaces", "list_conferences", "get_conferences", "list_recent_meetings",
-	"list_participants", "read_transcript", "search_transcript", "read_meeting_document",
+	"list_participants", "get_meeting_recap", "read_transcript", "search_transcript", "search_meetings",
+	"read_meeting_document",
 }
 
 // seedMeeting loads conference c1 with 3 participants, one recording, one
