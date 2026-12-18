@@ -1,0 +1,21 @@
+{
+  "mcpServers": {
+    "google-meet": {
+      "type": "streamable-http",
+      "url": "https://mcp.google-meet-mcp.samber.dev/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "cimd"
+            },
+            "authorizationUrl": "https://mcp.google-meet-mcp.samber.dev/oauth/authorize",
+            "tokenUrl": "https://mcp.google-meet-mcp.samber.dev/oauth/token",
+            "baseScopes": ["meet"]
+          }
+        }
+      }
+    }
+  }
+}

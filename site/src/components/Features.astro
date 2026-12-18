@@ -1,0 +1,559 @@
+---
+import { TOOLS, TOOL_GROUPS } from '../data/site';
+
+// Fictional people and company; the lines are what a transcript looks like.
+const SAID = [
+  { time: '10:11', who: 'Marc', text: 'What about the budget for Q1?' },
+  { time: '10:12', who: 'Camille', text: "Let's keep it at 40k. I'll send the plan by Friday." },
+  { time: '10:13', who: 'Marc', text: 'Agreed. Next topic: the launch date.' },
+];
+// `found`: what the assistant pulled out of the transcript. The first two rows are the meeting itself.
+const ANSWER = [
+  { label: 'Meeting', value: 'Product sync', found: false },
+  { label: 'Date', value: '17 Dec, 10:00', found: false },
+  { label: 'Decision', value: 'Keep the Q1 budget at 40k', found: true },
+  { label: 'Owner', value: 'Camille', found: true },
+  { label: 'Deadline', value: 'Friday', found: true },
+  { label: 'Heard at', value: '10:12', found: true, mono: true },
+];
+// The sections of a smart note an assistant can report on.
+const SECTIONS = ['Actions', 'Decisions', 'Summary', 'Questions'];
+---
+
+<section class="features wrap" aria-labelledby="features-title">
+  <h2 id="features-title" class="reveal">
+    {TOOLS.length} tools, on your Google Meet meetings.{' '}
+    <span class="soft">Your assistant picks the right one from what you ask.</span>
+  </h2>
+
+  <div class="grid">
+    <article class="tile wide search reveal" aria-labelledby="search-title">
+      <div class="tile-text">
+        <h3 id="search-title">Find the moment a topic came up</h3>
+        <p class="muted">
+          Ask Claude or ChatGPT when the budget was discussed. It searches the transcript and answers with the passage,
+          the speaker and the time. Recordings stay in Drive: you only get a link.
+        </p>
+      </div>
+      <div class="flow">
+        <figure class="excerpt">
+          <p class="kind">Transcript</p>
+          <p class="said">
+            {
+              SAID.map((line) => (
+                <span>
+                  <b>{line.who}</b> <span class="time">{line.time}</span> {line.text}
+                </span>
+              ))
+            }
+          </p>
+          <figcaption class="visually-hidden">The transcript of the meeting</figcaption>
+        </figure>
+        <!-- Decorative arrow from the transcript to the answer; pathLength="1" lets CSS draw it without measuring. -->
+        <svg class="arrow" viewBox="0 0 56 24" aria-hidden="true">
+          <path d="M3 14 C 16 2, 32 24, 50 12" pathLength="1"></path>
+          <path d="M43 6 L 51 12 L 43 18" pathLength="1"></path>
+        </svg>
+        <figure class="card">
+          <dl class="answer">
+            {
+              ANSWER.map((row) => (
+                <div class:list={{ found: row.found }}>
+                  <dt>{row.label}</dt>
+                  <dd class:list={{ mono: row.mono }}>{row.value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <figcaption class="legend muted">Highlighted: found by your assistant</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="tile notes reveal" aria-labelledby="notes-title">
+      <div class="tile-text">
+        <h3 id="notes-title">Read the smart notes</h3>
+        <p class="muted">Ask for the Gemini notes of any meeting, or only its action items.</p>
+      </div>
+      <div class="ui" aria-hidden="true">
+        <ul class="chips">
+          {SECTIONS.map((label, index) => <li style={`--i:${index}`}>{label}</li>)}
+        </ul>
+        <div class="added">
+          <p><span class="avatar">M</span> Notes of <strong>Product sync</strong> read: 4 actions</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile full tools reveal" aria-labelledby="tools-title">
+      <h3 id="tools-title" class="visually-hidden">All tools</h3>
+      <div class="groups">
+        {
+          TOOL_GROUPS.map(({ group, title }) => (
+            <section class="group" aria-label={title}>
+              <h4>{title}</h4>
+              <dl>
+                {TOOLS.filter((tool) => tool.group === group).map((tool) => (
+                  <div>
+                    <dt>
+                      <code>{tool.name}</code>
+                    </dt>
+                    <dd class="muted">{tool.summary}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))
+        }
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  .features {
+    display: grid;
+    gap: var(--space-5);
+    padding-block: var(--space-7) var(--space-6);
+  }
+
+  h2 {
+    max-width: 30ch;
+    /* Breathing room below the hero's fading ribbon. */
+    margin-top: var(--space-5);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 60rem) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .wide {
+      grid-column: span 2;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .tile {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    overflow: hidden;
+    isolation: isolate;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--card);
+  }
+
+  .tile-text {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 52ch;
+  }
+
+  .tile code {
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  /* Gradient washes: each visual tile glows in a corner with part of the hero's gradient. */
+  .tile::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    width: 75%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+  }
+
+  .search::before {
+    left: -15%;
+    bottom: -45%;
+    background: radial-gradient(circle, var(--g4), var(--g3) 45%, transparent 70%);
+  }
+
+  .notes::before {
+    left: -25%;
+    bottom: -45%;
+    background: radial-gradient(circle, var(--g5), var(--g4) 50%, transparent 70%);
+  }
+
+  .tools::before {
+    display: none;
+  }
+
+  /* --- Search tile --- */
+  .flow {
+    display: grid;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  @media (min-width: 40rem) {
+    .flow {
+      grid-template-columns: 0.9fr auto 1.1fr;
+    }
+  }
+
+  .arrow {
+    justify-self: center;
+    width: 3.5rem;
+    fill: none;
+    stroke: var(--link);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 39.99rem) {
+    .arrow {
+      transform: rotate(90deg);
+    }
+  }
+
+  .excerpt,
+  .card {
+    margin: 0;
+  }
+
+  .excerpt {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--step--1);
+  }
+
+  .kind {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .said {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .said .time {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .answer {
+    margin: 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+    font-size: var(--step--1);
+  }
+
+  .answer div {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: var(--space-2);
+    padding: 0.55rem var(--space-3);
+  }
+
+  .answer div + div {
+    border-top: 1px solid var(--line);
+  }
+
+  .answer dt {
+    color: var(--muted);
+  }
+
+  .answer dd {
+    margin: 0;
+    font-weight: 500;
+  }
+
+  .answer .found {
+    background: var(--mark);
+    color: var(--on-mark);
+  }
+
+  .answer .found dt {
+    color: inherit;
+  }
+
+  @media (max-width: 26rem) {
+    .answer div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+
+  .legend {
+    font-size: var(--step--1);
+  }
+
+  /* --- Notes tile --- */
+  .ui {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--step--1);
+  }
+
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--blue);
+    color: var(--on-blue);
+    font-weight: 600;
+  }
+
+  /* --- Notes tile --- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  .chips li {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .chips li:first-child {
+    background: var(--mark);
+    color: var(--on-mark);
+  }
+
+  .added {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .added p {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .added .avatar {
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.8em;
+  }
+
+  /* --- Tools tile --- */
+  .groups {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 48rem) {
+    .groups {
+      /* The label column holds the longest tool name: it gets the most room. */
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.3fr);
+    }
+  }
+
+  .group code {
+    font-size: 0.82em;
+  }
+
+  .group {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  h4 {
+    margin: 0;
+    font-size: var(--step-0);
+    font-weight: 600;
+  }
+
+  .group dl {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .group dd {
+    margin: 0.1rem 0 0;
+    font-size: var(--step--1);
+    line-height: 1.5;
+  }
+
+  /* Scroll-linked motion: each tile's demo plays as it scrolls into view.
+     Without support, or with reduced motion, the final state is shown. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* The assistant finds the highlighted rows one after another. */
+      .answer .found {
+        animation: fill linear both;
+        animation-timeline: view();
+      }
+
+      .answer .found:nth-child(3) {
+        animation-range: entry 60% cover 30%;
+      }
+
+      .answer .found:nth-child(4) {
+        animation-range: entry 80% cover 34%;
+      }
+
+      .answer .found:nth-child(5) {
+        animation-range: entry 100% cover 38%;
+      }
+
+      .answer .found:nth-child(6) {
+        animation-range: cover 22% cover 42%;
+      }
+
+      /* Hyperframes "split-tilt-cards": the transcript and the answer arrive tilted apart
+         in 3D and settle flat, side by side, as the tile scrolls in. */
+      .excerpt {
+        animation: tilt-left linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 35%;
+      }
+
+      .card {
+        animation: tilt-right linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 35%;
+      }
+
+      /* Hyperframes "svg-path-draw": the arrow draws itself, shaft then head. */
+      .arrow path {
+        stroke-dasharray: 1;
+        animation: draw linear both;
+        animation-timeline: view();
+      }
+
+      .arrow path:first-child {
+        animation-range: entry 70% cover 32%;
+      }
+
+      .arrow path:last-child {
+        animation-range: cover 32% cover 38%;
+      }
+
+      /* The sections drop in one by one, with a spring overshoot. */
+      .chips li {
+        animation: spring-in linear both;
+        animation-timeline: view();
+        animation-range: entry calc(60% + var(--i) * 10%) cover calc(30% + var(--i) * 4%);
+      }
+
+      /* Hyperframes "css-marker-patterns" highlight: the marker sweeps over the chosen section,
+         then the confirmation springs in. */
+      .chips li:first-child {
+        background: linear-gradient(90deg, var(--mark) 50%, var(--card) 50%) 100% 0 / 200% 100% no-repeat;
+        animation: marker-sweep linear both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 40%;
+      }
+
+      .added {
+        animation: spring-in linear both;
+        animation-timeline: view();
+        animation-range: cover 34% cover 46%;
+      }
+    }
+  }
+
+  @keyframes fill {
+    from {
+      background: transparent;
+      color: var(--ink);
+    }
+  }
+
+  @keyframes tilt-left {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateX(-24px) rotateY(18deg) rotateZ(-3deg);
+    }
+  }
+
+  @keyframes tilt-right {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateX(24px) rotateY(-18deg) rotateZ(3deg);
+    }
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* A scroll-linked spring: linear timeline, the overshoot lives in the keyframes. */
+  @keyframes spring-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Not named "marker": that name is rejected in the animation shorthand. */
+  @keyframes marker-sweep {
+    to {
+      background-position: 0 0;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+</style>

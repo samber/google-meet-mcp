@@ -1,0 +1,71 @@
+# site
+
+## Purpose
+
+- Static Astro website of the hosted google-meet-mcp: landing page, privacy policy, terms of service.
+- Plain CSS, no Tailwind, no UI framework. One page script: the copy button.
+- Design: Stripe-inspired (owner's chosen reference). White page, navy ink, the logo's colours (blue, mint) blended into one gradient (`--g1`..`--g5`): an animated diagonal ribbon in the hero, corner washes on tiles, one navy closing section. Headlines pair a statement with a grey `.soft` second half. Schibsted Grotesk plus the system monospace, 16px/8px radii, light and dark from `prefers-color-scheme`.
+- CSS is minified with esbuild (`vite.build.cssMinify` in `astro.config.mjs`, `esbuild` dev dependency). The default minifier folds `animation` + `animation-timeline: view()` into a shorthand Chrome rejects, silently dropping every scroll-linked animation. Never name keyframes `marker`.
+- Motion is CSS only, each with a purpose: hero load-in, the chat demo playing once, the ribbon drifting, tile demos (rows found one by one, sections dropping in) driven by scroll-driven animations (`animation-timeline: view()`) behind `@supports`. Reduced motion and unsupported browsers show the final state.
+- Token names in `src/styles/tokens.css` are fixed by `scripts/check-contrast.mjs`: `--red` is the "never kept" red, `--mark` the pale mint for fields the assistant wrote; `--mint` is the solid secondary colour (buttons, badges). The owner rejected yellow.
+- Analytics: `src/layouts/Base.astro` holds `GTM_ID`, `POSTHOG_KEY` and `AHREFS_KEY`, all empty (this site has none of its own yet, never copy another site's), and a tracker with an empty key is not loaded. The privacy page says "runs no analytics": while any key is set, change that page and `LEGAL_UPDATED` first.
+- The connector URL box (`ConnectorUrl.astro`) appears twice (hero, closing step 1): give each instance a unique `id`; the copy script binds every `[data-copy-root]`.
+  - Under the URL, six install buttons (ChatGPT, Claude, Mistral Vibe, Codex, Claude Code, Cursor; three per line, two on narrow screens) each open a native `<dialog>` with numbered steps. `CLIENTS` in the component holds them; a step is plain text with `code` and `[label](https://url)` pieces (external link with icon). Codex, Claude Code and Cursor dialogs copy a CLI command or JSON entry; the others copy the URL. `SERVER_NAME`, `DISPLAY_NAME`, `MISTRAL_NAME` and `SIGN_IN_STEP` at the top are the only per-product values.
+  - Icons come from `simple-icons` (Claude, Claude Code, Mistral, Cursor) or are generic drawings (ChatGPT, Codex: OpenAI's logo is not in `simple-icons`, never draw it). The icon takes the brand colour, the border follows it on hover; no solid brand fill (white text fails AA).
+  - Assistants' menus change often: re-check the steps against their docs before launch. Links go only to `claude.ai`, `chatgpt.com`, `chat.mistral.ai` (in the dist gate's host list). The component is kept identical across the 5 MCP sites except those four values.
+- The header's GitHub star count is fetched once at build time (`src/data/github.ts`); visitors' browsers never call GitHub. It is hidden while the repository is private, the API is unreachable, or the count is 100 or lower (`MIN_STARS_SHOWN` in `Header.astro`). The badge uses GitHub's star yellow. The "Support this free service" button is solid coral (`#d92d56`, `--g3` darkened for white text); both header buttons share the `.button` class (8px radius, lift-on-hover motion).
+- `public/manifest.json` and the 96/192/512 px PNG icons come from `node scripts/icons.mjs` (reads `public/favicon.svg`). `public/<key>.txt` is the IndexNow key file: its name and content are the same key, this site's own (never another site's), and it must stay served at the site root; the dist gate checks both.
+- `/llms.txt` (summary) and `/llms-full.txt` (every fact of the public pages, FAQ included) are built by `src/data/llms.ts` from the constants the pages use.
+- The GitHub logo comes from the `simple-icons` dev dependency, inlined at build time.
+- Check every visual change in a real browser before reporting it: `astro preview`, then screenshots. Gates do not catch white text on white cards or missing spaces before inline spans (`{' '}`).
+- Example people and companies (Camille Durand, Halvard Robotics, `*.example` domains) are fictional. Tool arguments shown in demos must match the JSON names in `internal/tools/handlers.go`.
+
+## Domains
+
+| Role                     | URL                                                   |
+| ------------------------ | ----------------------------------------------------- |
+| Website                  | `https://google-meet-mcp.samber.dev`              |
+| MCP server, OAuth issuer | `https://mcp.google-meet-mcp.samber.dev` (`/mcp`) |
+
+## Commands
+
+Run from `site/`. Set `ASTRO_TELEMETRY_DISABLED=1` (no tracking; the sandbox also blocks the telemetry directory).
+
+```sh
+npm run check    # astro check (types)
+npm test         # unit tests of the page scripts
+npm run build    # static build into dist/
+npm run verify   # contrast of the tokens + the dist gate (run after build)
+node scripts/og.mjs  # regenerate public/og.png by hand when the design changes; it reads the logo from public/favicon.svg
+node scripts/optimize-images.mjs  # then write public/og-optimized.png from it; commit both PNGs
+```
+
+## Gates
+
+Run `check`, `test`, `build`, `verify` before every commit that touches `site/`. CI runs them too (`.github/workflows/site.yml`, on push to `main` and PRs touching `site/**` or `internal/tools/*.go`, which the gate reads), building before `test` since the gate's tests read `dist/`.
+
+- `scripts/check-contrast.mjs`: WCAG contrast of the palette tokens, light and dark.
+- `scripts/check-dist.mjs`: built pages, canonical URLs, one `h1`, titles of 60 characters at most and meta descriptions of 70 to 160, each unique per indexable page, footer links, external hosts only from `ALLOWED_HOSTS` (including the assistants' sites `claude.ai`, `chatgpt.com`, `chat.mistral.ai`, linked from the install dialogs), JSON-LD, sitemap, `robots.txt`, `llms.txt` linking `llms-full.txt`, `llms-full.txt` with every tool and FAQ question, a `rel="alternate"` link to it on every page, `og.png` kept as the original with every page's `og:image` and `twitter:image` on `og-optimized.png`, scripts under 1.5 KB gzipped, tool list equal to `internal/tools`, privacy and terms requirements, the `NOT_AFFILIATED` sentence ("not affiliated with or endorsed by Google") in the footer and in the privacy page's body (its `main`, so the footer copy cannot stand in).
+- Lighthouse on `/` and `/privacy` is a manual pre-launch check: target above 90 on all four scores.
+
+## Rules
+
+- Facts on the site must match the code: tools (`internal/tools`), what is stored (README, `internal/store`), retention (`internal/jobs`).
+- Example data is fictional. Never the owner's or a real person's data. The only real profile link is the operator's own LinkedIn (`OPERATOR_LINKEDIN`, footer), exempted by name in `check-dist.mjs`; `www.linkedin.com` is on its host allowlist for that link only.
+- The Google app is out of testing mode: anyone with a Google account can connect, so the copy may say so. If that changes, update `/terms` ("Who can use it").
+- Edit `LEGAL_UPDATED` in `src/data/site.ts` whenever `/privacy` or `/terms` changes.
+- `src/styles/tokens.css` and `public/favicon.svg` have byte-identical copies in `internal/brand/` (the server's consent and error pages). Copy them there after any change: `TestBrand_*` fails otherwise. The same holds for the font after an `@fontsource-variable/schibsted-grotesk` upgrade.
+- The rate limits in `/terms` (50 reads, 20 writes per user per minute) must equal `RATE_LIMIT_READS` and `RATE_LIMIT_WRITES` on the deployed server; the server defaults are 120 and 30.
+- Build output is `build.format: 'file'`, `trailingSlash: 'never'`: the host must serve `/privacy` from `privacy.html` and `/terms` from `terms.html`. `python3 -m http.server` does not; use the `.html` URLs locally.
+
+## Status
+
+- Hosting: Cloudflare Workers Builds, deploy command `npx wrangler deploy`. The site uses the `@astrojs/cloudflare` adapter (15+) with `cloudflare.config.ts` (Worker `google-meet-mcp`, no bindings; `session: false` and `imageService: 'passthrough'` in `astro.config.mjs` keep KV and Images bindings out). Never add `wrangler.jsonc`: the adapter throws when it finds one without `cloudflare.config.ts`. The adapter needs `astro` 7.5+.
+- Build output: the adapter writes to `.cloudflare/output/v1/workers/default/assets/` (git-ignored). `scripts/copy-assets.mjs`, chained in `npm run build`, replaces `dist/` with that folder so the gates and CI keep reading `dist/`.
+- Local build in the Claude Code sandbox: set `HOME` to a writable directory (`HOME=/tmp/cfhome npm run build`); miniflare writes under `~/Library/Preferences/cloudflare`.
+- Deploy only once the server answers on the `mcp.` host, so the connector URL in the hero works.
+- The Go server still serves its own `/` and `/privacy`. Replacing them (redirect `/`, remove `/privacy`) is a separate piece of work, after this site is live.
+
+## Legal text
+
+- The privacy policy and terms are a draft written for this service: review them before publishing and bump `LEGAL_UPDATED` with every edit of either page.
