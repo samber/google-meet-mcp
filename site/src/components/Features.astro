@@ -7,14 +7,14 @@ const SAID = [
   { time: '10:12', who: 'Camille', text: "Let's keep it at 40k. I'll send the plan by Friday." },
   { time: '10:13', who: 'Marc', text: 'Agreed. Next topic: the launch date.' },
 ];
-// `found`: what the assistant pulled out of the transcript. The first two rows are the meeting itself.
+// `found`: what the assistant wrote from the transcript. The first two rows are the meeting itself.
 const ANSWER = [
   { label: 'Meeting', value: 'Product sync', found: false },
   { label: 'Date', value: '17 Dec, 10:00', found: false },
-  { label: 'Decision', value: 'Keep the Q1 budget at 40k', found: true },
+  { label: 'Summary', value: 'Q1 budget kept at 40k', found: true },
+  { label: 'Next step', value: 'Send the plan', found: true },
   { label: 'Owner', value: 'Camille', found: true },
-  { label: 'Deadline', value: 'Friday', found: true },
-  { label: 'Heard at', value: '10:12', found: true, mono: true },
+  { label: 'Due', value: 'Friday', found: true },
 ];
 // The sections of a smart note an assistant can report on.
 const SECTIONS = ['Actions', 'Decisions', 'Summary', 'Questions'];
@@ -29,10 +29,10 @@ const SECTIONS = ['Actions', 'Decisions', 'Summary', 'Questions'];
   <div class="grid">
     <article class="tile wide search reveal" aria-labelledby="search-title">
       <div class="tile-text">
-        <h3 id="search-title">Find the moment a topic came up</h3>
+        <h3 id="search-title">Summarize a meeting and list the next steps</h3>
         <p class="muted">
-          Ask Claude or ChatGPT when the budget was discussed. It searches the transcript and answers with the passage,
-          the speaker and the time. Recordings stay in Drive: you only get a link.
+          Ask Claude or ChatGPT for the summary of a meeting. It reads the transcript and lists the decisions, who owns
+          each next step and when it is due. Recordings stay in Drive: you only get a link.
         </p>
       </div>
       <div class="flow">
@@ -60,12 +60,12 @@ const SECTIONS = ['Actions', 'Decisions', 'Summary', 'Questions'];
               ANSWER.map((row) => (
                 <div class:list={{ found: row.found }}>
                   <dt>{row.label}</dt>
-                  <dd class:list={{ mono: row.mono }}>{row.value}</dd>
+                  <dd>{row.value}</dd>
                 </div>
               ))
             }
           </dl>
-          <figcaption class="legend muted">Highlighted: found by your assistant</figcaption>
+          <figcaption class="legend muted">Highlighted: written by your assistant</figcaption>
         </figure>
       </div>
     </article>

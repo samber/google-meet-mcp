@@ -61,19 +61,19 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${
   <text x="132" y="103" font-family="${SANS}" font-size="26" font-weight="700" fill="${INK}">Google Meet MCP</text>
 
   <g fill="${INK}" font-family="${SANS}" font-weight="800" letter-spacing="-1.5">
-    <text x="72" y="250" font-size="60">Your assistant</text>
-    <text x="72" y="322" font-size="60">remembers your</text>
-    <text x="72" y="394" font-size="60">Meet meetings.</text>
+    <text x="72" y="250" font-size="60">Your assistant now</text>
+    <text x="72" y="322" font-size="60">reads your Meet</text>
+    <text x="72" y="394" font-size="60">transcripts.</text>
   </g>
   <g fill="${MUTED}" font-family="${SANS}" font-size="28">
-    <text x="72" y="470">Claude and ChatGPT search and read</text>
-    <text x="72" y="508">your transcripts and notes.</text>
+    <text x="72" y="470">Ask Claude or ChatGPT what was decided,</text>
+    <text x="72" y="508">or to summarize your meetings.</text>
   </g>
 
   <rect x="${PANEL_X}" y="120" width="${PANEL_W}" height="430" rx="16" fill="${CARD}" stroke="${LINE}"/>
   <rect x="${PANEL_X + 24}" y="148" width="290" height="40" rx="8" fill="none" stroke="${LINE}"/>
-  <text x="${PANEL_X + 40}" y="175" font-family="${MONO}" font-size="19" font-weight="700" fill="${BLUE}">search_transcript</text>
-  <text x="${PANEL_X + 24}" y="236" font-family="${SANS}" font-size="22" fill="${INK}">Found in the transcript:</text>
+  <text x="${PANEL_X + 40}" y="175" font-family="${MONO}" font-size="19" font-weight="700" fill="${BLUE}">read_transcript</text>
+  <text x="${PANEL_X + 24}" y="236" font-family="${SANS}" font-size="22" fill="${INK}">Read from the transcript:</text>
   ${rows}
 </svg>`;
 
