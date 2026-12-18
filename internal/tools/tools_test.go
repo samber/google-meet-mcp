@@ -2,6 +2,7 @@ package tools
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -212,12 +213,41 @@ func TestGetConferences_Summary(t *testing.T) {
 		t.Fatalf("result 0 = %+v", got)
 	}
 
+	if !got.HasTranscript {
+		t.Errorf("has_transcript = false with a transcript listed")
+	}
+
 	if !got.Transcripts[0].Ready || got.Transcripts[0].Name != testTranscript {
 		t.Errorf("transcript = %+v", got.Transcripts[0])
 	}
 
 	if out.Results[1].Error != msgConferenceNotFound || !strings.Contains(out.Results[2].Error, conferenceExample) {
 		t.Errorf("item errors = %q, %q", out.Results[1].Error, out.Results[2].Error)
+	}
+}
+
+func TestGetConferences_NoTranscript(t *testing.T) {
+	t.Parallel()
+
+	h := newHarness(t)
+	seedMeeting(h.meet, 1)
+	h.meet.mu.Lock()
+	delete(h.meet.transcripts, testConference)
+	h.meet.mu.Unlock()
+
+	var out ConferencesOutput
+
+	h.ok("get_conferences", map[string]any{argConferences: []string{testConference}}, &out)
+
+	got := out.Results[0]
+	if got.Status != itemOK || got.HasTranscript || len(got.Transcripts) != 0 {
+		t.Errorf("result = %+v", got)
+	}
+
+	// The key stays in the JSON when false: a model must not read its absence as unknown.
+	raw, err := json.Marshal(got)
+	if err != nil || !strings.Contains(string(raw), `"has_transcript":false`) {
+		t.Errorf("json = %s, err = %v", raw, err)
 	}
 }
 
