@@ -11,6 +11,8 @@
 [![Contributors](https://img.shields.io/github/contributors/samber/google-meet-mcp)](https://github.com/samber/google-meet-mcp/graphs/contributors)
 [![License](https://img.shields.io/github/license/samber/google-meet-mcp)](./LICENSE)
 
+<img width="1904" height="640" alt="image" src="https://github.com/user-attachments/assets/ed5510f7-eefd-46c0-957b-03dab43e87d9" />
+
 `google-meet-mcp` is a **remote** [MCP](https://modelcontextprotocol.io) server. One instance serves many Google accounts, each isolated from the others. See the [landing page](https://google-meet-mcp.samber.dev) to join.
 
 ## 🛠️ Tools
@@ -55,10 +57,7 @@ Available plans change often: check OpenAI's documentation before you start.
 
 ## 😰 Known limits
 
-- **Testing mode.** Until your Google app is verified, max 100 test users, each reconnecting every 7 days. The Meet scope is sensitive and the Drive scope is restricted, so verification and a security assessment apply.
 - **Your Google Workspace plan decides what exists.** Recordings, transcripts and smart notes depend on the meeting owner's Workspace plan and on whether they turned the feature on. A meeting without them returns an empty list, and a personal Google account may have none. The server cannot enable them.
-- **Revoked Google access.** The server notices only on its next Google call for that user. It then deletes the user's data, and the tool fails with "Google access was revoked; reconnect this connector". Reconnect every assistant of that user.
-- **Rate limits.** Each user gets a per-minute budget of read calls and of write calls, set by the operator (defaults in [Self-hosting](docs/self-hosting.md#configuration)). Over a limit, the tool returns "rate limited, retry after Ns".
 
 ## 👮 Security
 
