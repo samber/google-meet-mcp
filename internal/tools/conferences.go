@@ -94,6 +94,7 @@ type ConferenceSummary struct {
 	Participants     int               `json:"participants,omitempty" jsonschema:"participants counted, at most 100"`
 	ParticipantsMore bool              `json:"participants_more,omitempty" jsonschema:"true when more than 100 joined: use list_participants"`
 	Recordings       []ArtifactOutput  `json:"recordings,omitempty"`
+	HasTranscript    bool              `json:"has_transcript" jsonschema:"true when Meet lists at least one transcript for this meeting; false means none was recorded, or the transcripts warning explains why they could not be read"`
 	Transcripts      []ArtifactOutput  `json:"transcripts,omitempty" jsonschema:"pass a name to read_transcript or search_transcript"`
 	SmartNotes       []ArtifactOutput  `json:"smart_notes,omitempty" jsonschema:"read their text with read_meeting_document"`
 	Warnings         []string          `json:"warnings,omitempty" jsonschema:"parts that could not be read, such as smart notes"`
@@ -367,6 +368,7 @@ func summarizeConference(ctx context.Context, il itemLog, m meet.Meet, index int
 		part("transcripts", err)
 	} else {
 		res.Transcripts = toArtifacts(a)
+		res.HasTranscript = len(a) > 0
 	}
 
 	if a, err := m.ListSmartNotes(ctx, name); err != nil {
