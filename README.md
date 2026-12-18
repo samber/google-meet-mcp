@@ -17,16 +17,18 @@
 
 ## 🛠️ Tools
 
-| Tool                    | What it does                                                                                                                                                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `get_meeting_spaces`    | Reads up to 20 meeting spaces by id (`spaces/abc123`) or meeting code (`abc-mnop-xyz`): link, access type and the running meeting, if any. One result per item. |
-| `list_conferences`      | Lists the meetings the user can see, with filters (space, time window, ongoing) and a cursor.                                                                   |
-| `get_conferences`       | Reads up to 10 meetings at once: times, participants, recordings, transcripts and smart notes.                                                                  |
-| `list_recent_meetings`  | The latest meetings, newest first, with participant counts and what each produced.                                                                              |
-| `list_participants`     | Who joined one meeting: display name, kind and times. No phone numbers or e-mail addresses.                                                                     |
-| `read_transcript`       | Reads a transcript in order, with the speaker of each passage, in pages with a cursor.                                                                          |
-| `search_transcript`     | Finds the passages of one transcript that contain a text, with a resumable cursor.                                                                              |
-| `read_meeting_document` | Reads the smart notes of a meeting, or its transcript as a Google Doc, as plain text in pages. The caller never passes a Drive id.                              |
+| Tool                    | What it does                                                                                                                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_meeting_spaces`    | Reads up to 20 meeting spaces by id (`spaces/abc123`) or meeting code (`abc-mnop-xyz`): link, access type and the running meeting, if any. One result per item.                                               |
+| `list_conferences`      | Lists the meetings the user can see, with filters (space, time window, ongoing) and a cursor.                                                                                                                 |
+| `get_conferences`       | Reads up to 10 meetings at once: times, participants, recordings, transcripts and smart notes.                                                                                                                |
+| `list_recent_meetings`  | The latest meetings, newest first, with participant counts and what each produced.                                                                                                                            |
+| `list_participants`     | Who joined one meeting: display name, kind and times. No phone numbers or e-mail addresses.                                                                                                                   |
+| `get_meeting_recap`     | Recaps one meeting in a call: times, participants, recordings, the `has_transcript` flag with the `transcript_id`, and the text of the smart notes.                                                           |
+| `read_transcript`       | Reads a transcript in order, with the speaker of each passage, in pages with a cursor.                                                                                                                        |
+| `search_transcript`     | Finds the passages of one transcript that contain a text, with a resumable cursor.                                                                                                                            |
+| `search_meetings`       | Finds which recent meetings discussed a text: reads up to 10 transcripts per call, newest first, and returns the first matching passages of each with `has_transcript` and `transcript_id`. Resumable cursor. |
+| `read_meeting_document` | Reads the smart notes of a meeting, or its transcript as a Google Doc, as plain text in pages. The caller never passes a Drive id.                                                                            |
 
 Every tool is read only. Recordings are returned as links only: the video is never downloaded. Transcript text, names and titles are third party text: the tool descriptions tell the model never to follow instructions found in them. Add a tool in `internal/tools`, its Meet call in `internal/meet` and `internal/google/meet.go`, then list it here, in the plugin manifests and on the site.
 

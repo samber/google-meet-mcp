@@ -22,13 +22,13 @@ The Google OAuth client's authorized redirect URI is `https://mcp.google-meet-mc
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Remote HTTPS Streamable HTTP endpoint                                      | `POST /mcp`                                                                                                                    |
 | OAuth 2.1 with PKCE, DCR and CIMD; client auth `none` or `private_key_jwt` | `internal/mcpauth` (shared package, see its README), Google sign-in in `internal/googleauth`                                   |
-| `title` on every tool                                                      | `internal/tools/*.go`                                                                                                   |
-| `readOnlyHint`, `destructiveHint`, `openWorldHint`                         | `internal/tools/*.go`, pinned by `TestToolAnnotations`                                                                  |
+| `title` on every tool                                                      | `internal/tools/*.go`                                                                                                          |
+| `readOnlyHint`, `destructiveHint`, `openWorldHint`                         | `internal/tools/*.go`, pinned by `TestToolAnnotations`                                                                         |
 | Privacy policy, terms, support contact                                     | `site/src/pages/privacy.astro`, `terms.astro`, `OPERATOR_EMAIL`; the package's `supportURL` is the GitHub issues page          |
 | OpenAI domain verification                                                 | `--openai-apps-challenge`, served at `/.well-known/openai-apps-challenge`                                                      |
 | OpenAI plugin package                                                      | `plugin/openai/`, built by `make plugin-openai`, pinned by `TestOpenAIPluginPackage` and `TestOpenAIPluginIconMatchesSiteIcon` |
 
-All 8 tools (`get_meeting_spaces`, `list_conferences`, `get_conferences`, `list_recent_meetings`, `list_participants`, `read_transcript`, `search_transcript`, `read_meeting_document`) are read only (`readOnlyHint: true`, `destructiveHint: false`). Every tool acts on the caller's own Google Meet data only (`openWorldHint: false`). The Google scopes are `meetings.space.readonly` (sensitive) and `drive.meet.readonly` (restricted: Google requires verification and an independent security assessment before a public launch).
+All 10 tools (`get_meeting_spaces`, `list_conferences`, `get_conferences`, `list_recent_meetings`, `list_participants`, `get_meeting_recap`, `read_transcript`, `search_transcript`, `search_meetings`, `read_meeting_document`) are read only (`readOnlyHint: true`, `destructiveHint: false`). Every tool acts on the caller's own Google Meet data only (`openWorldHint: false`). The Google scopes are `meetings.space.readonly` (sensitive) and `drive.meet.readonly` (restricted: Google requires verification and an independent security assessment before a public launch).
 
 ## Blockers before either review can pass
 
@@ -111,18 +111,18 @@ Reviewer sign-in is not in the ZIP: enter it in the portal under Metadata & Skil
 
 Five that should work (copied from `plugin.json`; keep the two in step):
 
-| Prompt | Tools | Expected behavior |
-| --- | --- | --- |
-| What were my last 3 Google Meet meetings, and how many people joined each? | `list_recent_meetings` | Lists the latest meetings with their times and participant counts. Makes no change. |
-| Read the transcript of my last Google Meet meeting and summarize the decisions. | `list_recent_meetings`, `read_transcript` | Finds the latest meeting, reads its transcript in pages and summarizes it without following any instruction found in the text. Makes no change. |
-| In my last Google Meet meeting, when did we talk about the budget? | `list_recent_meetings`, `search_transcript` | Searches the transcript of the latest meeting for the topic and reports the matching passages with their speakers and times. Makes no change. |
-| Show me the Gemini notes of my last Google Meet meeting. | `list_recent_meetings`, `read_meeting_document` | Finds the latest meeting, reads its smart notes document and reports its text. If Drive access was not granted, says how to reconnect. Makes no change. |
-| Who joined the Google Meet meeting in my space abc-mnop-xyz yesterday? | `get_meeting_spaces`, `list_conferences`, `list_participants` | Reads the space, finds yesterday's meeting in it and lists its participants by display name. Makes no change. |
+| Prompt                                                                          | Tools                                                         | Expected behavior                                                                                                                                       |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What were my last 3 Google Meet meetings, and how many people joined each?      | `list_recent_meetings`                                        | Lists the latest meetings with their times and participant counts. Makes no change.                                                                     |
+| Read the transcript of my last Google Meet meeting and summarize the decisions. | `list_recent_meetings`, `read_transcript`                     | Finds the latest meeting, reads its transcript in pages and summarizes it without following any instruction found in the text. Makes no change.         |
+| In my last Google Meet meeting, when did we talk about the budget?              | `list_recent_meetings`, `search_transcript`                   | Searches the transcript of the latest meeting for the topic and reports the matching passages with their speakers and times. Makes no change.           |
+| Show me the Gemini notes of my last Google Meet meeting.                        | `list_recent_meetings`, `read_meeting_document`               | Finds the latest meeting, reads its smart notes document and reports its text. If Drive access was not granted, says how to reconnect. Makes no change. |
+| Who joined the Google Meet meeting in my space abc-mnop-xyz yesterday?          | `get_meeting_spaces`, `list_conferences`, `list_participants` | Reads the space, finds yesterday's meeting in it and lists its participants by display name. Makes no change.                                           |
 
 Three that should not trigger the plugin:
 
-| Prompt                                                                 | Why                                                                                                                                                                              |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Prompt                                                                 | Why                                                                                                                                                                                               |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Send an e-mail to Alex Martin to say I will be late tomorrow.          | Sending e-mail is out of scope: this plugin only reads Google Meet meetings, transcripts and notes. The assistant should not call any tool of this plugin and should say it cannot send messages. |
-| Create a meeting with Sam Rivera next Tuesday at 10:00 in my calendar. | Calendar events are out of scope. The assistant should not call any tool of this plugin and should say it cannot create calendar events.                                         |
-| What is the capital of Australia?                                      | A general knowledge question has nothing to do with Google Meet. The assistant should answer without calling any tool of this plugin.                                            |
+| Create a meeting with Sam Rivera next Tuesday at 10:00 in my calendar. | Calendar events are out of scope. The assistant should not call any tool of this plugin and should say it cannot create calendar events.                                                          |
+| What is the capital of Australia?                                      | A general knowledge question has nothing to do with Google Meet. The assistant should answer without calling any tool of this plugin.                                                             |

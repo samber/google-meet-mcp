@@ -77,6 +77,11 @@ export const TOOLS: readonly Tool[] = [
     group: "meetings",
   },
   {
+    name: "get_meeting_recap",
+    summary: "Recap one meeting in a single call: who joined, whether it has a transcript, and the text of its smart notes.",
+    group: "meetings",
+  },
+  {
     name: "read_transcript",
     summary: "Read what was said in a meeting, in order, with the speaker of each passage.",
     group: "transcripts",
@@ -84,6 +89,11 @@ export const TOOLS: readonly Tool[] = [
   {
     name: "search_transcript",
     summary: "Find the passages of one transcript that mention a name, a decision or a keyword.",
+    group: "transcripts",
+  },
+  {
+    name: "search_meetings",
+    summary: "Find which of your recent meetings discussed a name, a decision or a number, without opening each transcript.",
     group: "transcripts",
   },
   {
