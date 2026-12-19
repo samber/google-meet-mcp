@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"reflect"
@@ -16,9 +17,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/auth"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/prometheus/client_golang/prometheus"
 
 	"github.com/samber/google-meet-mcp/internal/limits"
 	"github.com/samber/google-meet-mcp/internal/meet"
+	"github.com/samber/google-meet-mcp/internal/obs"
 )
 
 const (
@@ -230,6 +233,9 @@ type harness struct {
 	toucher *fakeToucher
 	srv     *httptest.Server
 	session *mcp.ClientSession
+	// logs and reg receive the JSON logs and the metrics of the server under test.
+	logs *syncBuffer
+	reg  *prometheus.Registry
 }
 
 type harnessOption func(*Deps)
@@ -244,8 +250,12 @@ func newHarnessWrapped(t *testing.T, wrap func(http.Handler) http.Handler, opts 
 	t.Helper()
 	h := &harness{t: t, meet: newFakeMeet(), toucher: &fakeToucher{}}
 	h.factory = &fakeFactory{meet: h.meet}
+	h.logs = &syncBuffer{}
+	h.reg = prometheus.NewRegistry()
 
 	deps := Deps{
+		Logger:              slog.New(slog.NewJSONHandler(h.logs, &slog.HandlerOptions{Level: slog.LevelInfo})),
+		Metrics:             obs.NewMetrics(h.reg),
 		Meet:                h.factory,
 		Store:               h.toucher,
 		Limiter:             limits.New(1000, 1000),
